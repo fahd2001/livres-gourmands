@@ -10,6 +10,8 @@ Application e-commerce full stack : catalogue de livres de cuisine, comptes clie
 
 > Projet réalisé en binôme (Fahd Mammou, Youssef) — cours de programmation web avancée, automne 2025.
 
+**[▶ Essayer la démo en ligne](https://fahd2001.github.io/livres-gourmands/)** · catalogue d'exemple, comptes et paiement simulés dans le navigateur (sans serveur)
+
 <!-- Ajoute ici une capture d'écran ou un GIF de la démo : ![Démo](docs/demo.gif) -->
 
 ## Fonctionnalités
@@ -64,3 +66,12 @@ Carte de test Stripe : `4242 4242 4242 4242`, date future, CVC quelconque.
 - Recherche sémantique et recommandations par IA (v2 en cours)
 - Webhook Stripe pour confirmer les commandes côté serveur
 - Tests automatisés et déploiement continu
+
+## Démo en ligne
+
+La démo GitHub Pages active `src/demo/demoMode.js` : un adaptateur axios sert un catalogue d'exemple, les comptes sont gardés dans le `localStorage`, et le paiement Stripe (qui exige le backend) renvoie directement vers la page de succès. Pour la reconstruire :
+
+```bash
+cd Frontend/frontend
+VITE_DEMO=true VITE_BASE=/livres-gourmands/ npm run build && cp dist/index.html dist/404.html
+```

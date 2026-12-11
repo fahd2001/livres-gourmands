@@ -23,7 +23,7 @@ function RegisterPage() {
     }
 
     alert("✅ Inscription réussie !");
-    window.location.href = "/login";
+    window.location.href = `${import.meta.env.BASE_URL}login`;
 
   } catch (err) {
     console.error(err);
@@ -81,7 +81,7 @@ function RegisterPage() {
         </form>
 
         <p className="text-center mt-3">
-          Déjà un compte ? <a href="/login">Se connecter</a>
+          Déjà un compte ? <a href={`${import.meta.env.BASE_URL}login`}>Se connecter</a>
         </p>
       </div>
     </div>
