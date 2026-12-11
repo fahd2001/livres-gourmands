@@ -31,7 +31,7 @@ function LoginPage() {
       clearCart();                   // reset panier pour nouvel utilisateur
 
       alert("✅ Connexion réussie !");
-      window.location.href = "/";
+      window.location.href = import.meta.env.BASE_URL;
 
     } catch (err) {
       console.error(err);
@@ -77,7 +77,7 @@ function LoginPage() {
         </form>
 
         <p className="text-center mt-3">
-          Pas de compte ? <a href="/register">Créer un compte</a>
+          Pas de compte ? <a href={`${import.meta.env.BASE_URL}register`}>Créer un compte</a>
         </p>
       </div>
     </div>

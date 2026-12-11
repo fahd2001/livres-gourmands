@@ -27,6 +27,12 @@ function App() {
       <CartProvider>
         <div className="d-flex flex-column min-vh-100">
 
+          {import.meta.env.VITE_DEMO === "true" && (
+            <div className="alert alert-warning text-center mb-0 rounded-0 small">
+              Démo en ligne : catalogue d'exemple et paiement simulé, sans serveur.{" "}
+              <a href="https://github.com/fahd2001/livres-gourmands" className="alert-link">Voir le code source</a>
+            </div>
+          )}
           <Navbar />
 
           <main className="flex-grow-1">
