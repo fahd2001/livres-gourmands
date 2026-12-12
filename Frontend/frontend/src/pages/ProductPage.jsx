@@ -10,9 +10,10 @@ function ProductPage() {
   const [erreur, setErreur] = useState("");
   const { addToCart } = useCart();
 
-  // Petit badge amusant / pro aléatoire
+  // Badge choisi à partir de l'identifiant : toujours le même pour un livre donné,
+  // au lieu de changer à chaque rendu (Math.random rendait le composant impur).
   const badges = ["🔥 Bestseller", "✨ Nouveauté", "📘 Recommandé", "⭐ Top qualité"];
-  const randomBadge = badges[Math.floor(Math.random() * badges.length)];
+  const randomBadge = badges[Number(id) % badges.length] ?? badges[0];
 
   useEffect(() => {
     api

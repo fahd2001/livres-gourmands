@@ -1,20 +1,20 @@
 // src/context/AuthContext.jsx
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-
-  // Charger user depuis localStorage au démarrage
-  useEffect(() => {
+  // Lecture de la session sauvegardée dès le premier rendu (initialisation paresseuse) :
+  // pas d'effet, donc pas de second rendu ni d'écran « déconnecté » qui clignote.
+  const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem("user");
-      if (saved) setUser(JSON.parse(saved));
+      return saved ? JSON.parse(saved) : null;
     } catch (e) {
       console.error("Erreur chargement user :", e);
+      return null;
     }
-  }, []);
+  });
 
   const login = (userData, token) => {
     localStorage.setItem("token", token);

@@ -12,7 +12,9 @@ function PaymentPage() {
       setLoading(true);
       setError(null);
 
-      const res = await api.post("/api/payment/create-checkout-session", { items });
+      // On n'envoie que l'identifiant et la quantité : le serveur relit le prix dans la base.
+      const payload = items.map(({ id, quantity }) => ({ id, quantity }));
+      const res = await api.post("/api/payment/create-checkout-session", { items: payload });
 
       const data = res.data;
 

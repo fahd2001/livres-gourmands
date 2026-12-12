@@ -2,6 +2,7 @@
 
 Application e-commerce full stack : catalogue de livres de cuisine, comptes clients, panier et paiement sécurisé par Stripe.
 
+[![CI](https://github.com/fahd2001/livres-gourmands/actions/workflows/ci.yml/badge.svg)](https://github.com/fahd2001/livres-gourmands/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js&logoColor=white)
@@ -43,7 +44,7 @@ Frontend (React 19 + Vite)          Backend (Express)              Services
 
 ## Lancer le projet
 
-Prérequis : Node.js 18+, MySQL, un compte Stripe en mode test.
+Prérequis : Node.js 20+, MySQL, un compte Stripe en mode test.
 
 ```bash
 # Backend
@@ -61,11 +62,32 @@ npm run dev               # http://localhost:5173
 
 Carte de test Stripe : `4242 4242 4242 4242`, date future, CVC quelconque.
 
+## Sécurité et tests
+
+Après le cours, j'ai repris le projet pour le rendre plus robuste :
+
+- **Prix calculés par le serveur.** La première version envoyait le prix de chaque livre depuis le navigateur : en
+  modifiant la requête, on pouvait payer un livre 0,01 $. Le navigateur n'envoie plus que l'identifiant et la
+  quantité ; le serveur relit le titre et le prix dans la base avant de créer la session Stripe.
+- **Validation des entrées** : quantités entre 1 et 20, identifiants numériques, email et mot de passe (8 caractères
+  minimum) à l'inscription.
+- **Aucune fuite d'information** : même message pour un email inconnu et un mauvais mot de passe ; les erreurs de la
+  base ou de Stripe restent dans les journaux du serveur.
+- **Séparation `app.js` / `server.js`** : l'application est testable sans ouvrir de port ni se connecter à MySQL.
+- **11 tests automatisés** (`node:test` et Supertest) : inscription, connexion, catalogue et paiement, avec un faux
+  client Stripe qui vérifie que le prix vient bien de la base.
+- **Intégration continue** (GitHub Actions) : tests de l'API, lint et build du frontend à chaque `push`.
+
+```bash
+cd Backend && npm test
+```
+
+Ces améliorations ont été faites avec l'assistance de l'IA (Claude, d'Anthropic).
+
 ## Pistes d'amélioration
 
-- Recherche sémantique et recommandations par IA (v2 en cours)
 - Webhook Stripe pour confirmer les commandes côté serveur
-- Tests automatisés et déploiement continu
+- Recherche et recommandations dans le catalogue
 
 ## Démo en ligne
 

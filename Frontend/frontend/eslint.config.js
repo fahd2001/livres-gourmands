@@ -24,6 +24,13 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Les fichiers de contexte exportent aussi leur hook (useAuth, useCart) : c'est voulu.
+      'react-refresh/only-export-components': ['error', { allowExportNames: ['useAuth', 'useCart'] }],
     },
+  },
+  {
+    // La configuration de Vite s'exécute dans Node, pas dans le navigateur.
+    files: ['vite.config.js'],
+    languageOptions: { globals: globals.node },
   },
 ])

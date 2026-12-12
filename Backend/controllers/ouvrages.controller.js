@@ -11,8 +11,11 @@ exports.getOuvrages = async (req, res) => {
 };
 
 exports.getOuvrage = async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({ error: "Identifiant invalide" });
+    }
     try {
-        const id = req.params.id;
         const data = await Ouvrage.getById(id);
 
         if (!data) {
@@ -25,6 +28,3 @@ exports.getOuvrage = async (req, res) => {
         res.status(500).json({ error: "Erreur serveur" });
     }
 };
-
-
-
