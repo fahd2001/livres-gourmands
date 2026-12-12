@@ -1,26 +1,122 @@
-body {
-  background-color: #f8f9fa;
+/* Livres Gourmands : vert olive et safran, titres en Fraunces. Bootstrap reste la base. */
+@import "@fontsource/fraunces/600.css";
+@import "@fontsource/fraunces/700.css";
+
+:root {
+  --lg-olive: #3f5a2a;
+  --lg-olive-dark: #2d4220;
+  --lg-saffron: #e0a100;
+  --lg-ink: #1f2420;
+  --lg-muted: #5d6458;
+  --lg-paper: #fbfaf6;
+  --lg-line: #e3e2d9;
+  --lg-display: "Fraunces", Georgia, serif;
+  --bs-body-color: var(--lg-ink);
+  --bs-link-color-rgb: 63, 90, 42;
+  --bs-link-hover-color-rgb: 45, 66, 32;
 }
 
-.hero-section {
-  background: linear-gradient(135deg, #ffecd2, #fcb69f);
-  padding: 3rem 1rem;
-}
+body { background: var(--lg-paper); }
+h1, h2, .h1, .h2, .h3, .h4, .lg-brand { font-family: var(--lg-display); letter-spacing: -0.01em; }
+:focus-visible { outline: 3px solid var(--lg-saffron); outline-offset: 2px; }
 
-.hero-title {
-  font-size: 2.5rem;
-  font-weight: 700;
-}
+/* Bandeau démo et navigation */
+.demo-banner { background: #fff4d6; color: #5b4300; padding: .45rem 1rem; border-bottom: 1px solid #f0dca0; }
+.demo-banner a { color: #5b4300; font-weight: 600; }
+.lg-nav { background: var(--lg-olive); }
+.lg-nav .nav-link, .lg-nav .lg-brand { color: #fff; }
+.lg-nav .nav-link:hover, .lg-nav .nav-link.active { color: #ffe08a; }
+.lg-nav .navbar-toggler { border-color: rgba(255,255,255,.5); }
+.lg-nav .navbar-toggler-icon { filter: invert(1); }
+.lg-brand { font-size: 1.45rem; font-weight: 700; }
+.lg-hello { color: rgba(255,255,255,.75) !important; }
+.lg-cart-count { background: var(--lg-saffron); color: var(--lg-ink); }
 
-.hero-subtitle {
-  font-size: 1.1rem;
-}
+/* Boutons */
+.lg-btn-primary { background: var(--lg-olive); border-color: var(--lg-olive); color: #fff; }
+.lg-btn-primary:hover, .lg-btn-primary:focus { background: var(--lg-olive-dark); border-color: var(--lg-olive-dark); color: #fff; }
+.btn-link { --bs-btn-color: var(--lg-olive); --bs-btn-hover-color: var(--lg-olive-dark); }
+.lg-nav .btn-link { --bs-btn-color: #fff; --bs-btn-hover-color: #ffe08a; }
+.lg-btn-add { background: var(--lg-saffron); color: var(--lg-ink); font-weight: 600; }
+.lg-btn-add:hover { background: #c98f00; color: var(--lg-ink); }
+.lg-btn-add:disabled { background: #e7e5dc; color: var(--lg-muted); }
 
-.book-card-img {
-  height: 220px;
-  object-fit: cover;
+/* Accueil */
+.lg-hero { background: var(--lg-olive); color: #fff; padding: 3rem 0 3.25rem; }
+.lg-hero h1 { font-size: clamp(1.9rem, 4vw, 2.9rem); max-width: 18ch; }
+.lg-hero .lead { color: rgba(255,255,255,.85); max-width: 52ch; }
+.lg-filters {
+  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem;
+  background: #fff; border: 1px solid var(--lg-line); border-radius: 12px; padding: 1rem 1.25rem;
+  margin-top: -2.5rem; position: relative; box-shadow: 0 10px 30px -20px rgba(31,36,32,.5);
 }
+.lg-filters .form-label { font-size: .85rem; font-weight: 600; margin-bottom: .25rem; }
+.lg-empty { background: #fff; border: 1px dashed var(--lg-line); border-radius: 12px; padding: 2rem; text-align: center; }
+.lg-skeleton { height: 420px; border-radius: 12px; background: linear-gradient(90deg, #eeede6 25%, #f6f5ef 50%, #eeede6 75%); background-size: 200% 100%; animation: lg-shimmer 1.2s infinite; }
+.lg-skeleton-lg { height: 480px; }
+@keyframes lg-shimmer { to { background-position: -200% 0; } }
 
-.cursor-pointer {
-  cursor: pointer;
+/* Carte de livre */
+.lg-book { border: 1px solid var(--lg-line); border-radius: 12px; overflow: hidden; transition: box-shadow .2s, transform .2s; }
+.lg-book:hover { box-shadow: 0 14px 30px -18px rgba(31,36,32,.45); transform: translateY(-2px); }
+.lg-book-cover { display: block; aspect-ratio: 3 / 4; max-height: 300px; overflow: hidden; background: #eee; }
+.lg-book-cover img { width: 100%; height: 100%; object-fit: cover; }
+.lg-book-cat { font-size: .8rem; font-weight: 600; color: var(--lg-olive); margin-bottom: .25rem; }
+.lg-book-title { color: var(--lg-ink); text-decoration: none; }
+.lg-book-title:hover { text-decoration: underline; }
+.lg-price { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.lg-price-lg { font-size: 2rem; font-family: var(--lg-display); }
+.lg-stock { display: block; font-size: .8rem; color: var(--lg-olive); }
+.lg-stock-low { color: #9a5b00; font-weight: 600; }
+.lg-stock-out { color: #a23a2a; font-weight: 600; }
+.lg-stars { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; }
+.lg-stars-icons span { color: #d9d6c8; }
+.lg-stars-icons .on { color: var(--lg-saffron); }
+.lg-stars-icons .half { background: linear-gradient(90deg, var(--lg-saffron) 50%, #d9d6c8 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lg-stars-text { color: var(--lg-muted); }
+
+/* Page produit */
+.lg-product-cover { border-radius: 12px; box-shadow: 0 20px 40px -24px rgba(31,36,32,.6); width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.lg-product-title { font-size: clamp(1.8rem, 3.5vw, 2.6rem); margin-bottom: .25rem; }
+.lg-buybox { background: #fff; border: 1px solid var(--lg-line); border-radius: 12px; padding: 1.25rem; }
+.lg-stepper { width: 9.5rem; flex-wrap: nowrap; }
+.lg-stepper input::-webkit-outer-spin-button, .lg-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.lg-stepper input { -moz-appearance: textfield; }
+
+/* Panier */
+.lg-cart-list { background: #fff; border: 1px solid var(--lg-line); border-radius: 12px; padding: 0 1rem; }
+.lg-cart-line { display: flex; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--lg-line); }
+.lg-cart-line:last-child { border-bottom: 0; }
+.lg-cart-thumb { flex: none; width: 60px; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; background: #eee; }
+.lg-cart-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.lg-cart-sub { min-width: 6.5rem; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lg-summary { background: #fff; border: 1px solid var(--lg-line); border-radius: 12px; padding: 1.25rem; position: sticky; top: 1rem; }
+.lg-summary dl > div { padding: .3rem 0; }
+.lg-total { font-weight: 700; font-size: 1.15rem; border-top: 1px solid var(--lg-line); padding-top: .6rem !important; margin-top: .3rem; }
+
+/* Pages simples, formulaires */
+.lg-empty-page { max-width: 560px; }
+.lg-404 { font-family: var(--lg-display); font-size: 5rem; color: var(--lg-olive); line-height: 1; margin-bottom: .5rem; }
+.lg-check { width: 64px; height: 64px; margin: 0 auto 1rem; border-radius: 50%; background: var(--lg-olive); color: #fff; font-size: 2rem; display: grid; place-items: center; }
+.lg-auth { min-height: 70vh; display: grid; place-items: center; padding: 2rem 1rem; }
+.lg-auth-card { width: min(420px, 100%); padding: 2rem; border-radius: 14px; border: 1px solid var(--lg-line); }
+
+/* Notifications */
+.toast-stack { position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%); display: grid; gap: .5rem; z-index: 1080; width: min(92vw, 420px); }
+.lg-toast { background: var(--lg-ink); color: #fff; padding: .7rem 1rem; border-radius: 10px; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); animation: lg-in .2s ease-out; }
+.lg-toast-warning { background: #7a4b00; }
+.lg-toast-info { background: #3a4552; }
+@keyframes lg-in { from { opacity: 0; transform: translateY(8px); } }
+
+.lg-footer { background: #fff; border-top: 1px solid var(--lg-line); color: var(--lg-muted); }
+
+@media (max-width: 767px) {
+  .lg-filters { grid-template-columns: 1fr 1fr; }
+  .lg-search { grid-column: 1 / -1; }
+  .lg-cart-line { flex-wrap: wrap; }
+  .lg-cart-qty { margin-left: calc(60px + 1rem); }
+  .lg-cart-sub { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg-book, .lg-toast, .lg-skeleton { transition: none; animation: none; }
 }

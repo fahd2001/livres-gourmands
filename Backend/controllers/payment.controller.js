@@ -26,6 +26,10 @@ async function buildLineItems(items) {
         if (!ouvrage) {
             return { error: `L'ouvrage ${id} n'existe pas ou n'est plus disponible.` };
         }
+        // Si la base connaît le stock, on ne vend pas plus d'exemplaires qu'il n'y en a.
+        if (ouvrage.stock != null && quantity > Number(ouvrage.stock)) {
+            return { error: `Stock insuffisant pour « ${ouvrage.titre} » (${ouvrage.stock} disponible(s)).` };
+        }
         lines.push({
             price_data: {
                 currency: "cad",

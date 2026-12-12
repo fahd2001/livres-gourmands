@@ -11,6 +11,7 @@ const payment = require("../controllers/payment.controller");
 const CATALOGUE = [
     { id: 1, titre: "Pâtisserie française", prix: "39.95" },
     { id: 2, titre: "Cuisine du Maroc", prix: "29.50" },
+    { id: 3, titre: "L'art du croissant", prix: "42.00", stock: 2 },
 ];
 
 module.exports = { app, authModel, Ouvrage, payment, CATALOGUE };

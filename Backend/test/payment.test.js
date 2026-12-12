@@ -37,6 +37,13 @@ describe("Paiement Stripe", () => {
         assert.equal(created, null, "aucune session Stripe ne doit être créée");
     });
 
+    it("refuse de vendre plus d'exemplaires que le stock", async () => {
+        const res = await request(app).post("/api/payment/create-checkout-session").send({ items: [{ id: 3, quantity: 3 }] });
+        assert.equal(res.status, 400);
+        assert.match(res.body.message, /Stock insuffisant/);
+        assert.equal(created, null);
+    });
+
     it("ne divulgue pas le message d'erreur de Stripe", async () => {
         payment.deps.stripe = () => ({
             checkout: { sessions: { create: async () => { throw new Error("Invalid API Key provided: sk_test_***"); } } },

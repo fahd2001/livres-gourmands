@@ -1,137 +1,113 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import api from "../api/api";
+import { Link, useParams } from "react-router-dom";
+import { errorMessage, getOuvrage } from "../api/client";
 import { useCart } from "../context/CartContext";
+import { useToast } from "../context/ToastContext";
+import { formatPrice } from "../lib/format";
+import { maxFor } from "../lib/cart";
+import { similarBooks } from "../lib/catalog";
+import { useBooks } from "../lib/useBooks";
+import QuantityStepper from "../components/QuantityStepper";
+import Stars from "../components/Stars";
+import StockBadge from "../components/StockBadge";
+import BookCard from "../components/BookCard";
 
-function ProductPage() {
+// La clé force un état neuf à chaque changement de livre (ex. clic sur « Dans la même catégorie »).
+export default function ProductRoute() {
   const { id } = useParams();
-  const [livre, setLivre] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [erreur, setErreur] = useState("");
-  const { addToCart } = useCart();
+  return <ProductPage key={id} id={id} />;
+}
 
-  // Badge choisi à partir de l'identifiant : toujours le même pour un livre donné,
-  // au lieu de changer à chaque rendu (Math.random rendait le composant impur).
-  const badges = ["🔥 Bestseller", "✨ Nouveauté", "📘 Recommandé", "⭐ Top qualité"];
-  const randomBadge = badges[Number(id) % badges.length] ?? badges[0];
+function ProductPage({ id }) {
+  const [state, setState] = useState({ livre: null, loading: true, error: "" });
+  const [quantity, setQuantity] = useState(1);
+  const { addToCart, items } = useCart();
+  const { books } = useBooks();
+  const notify = useToast();
 
   useEffect(() => {
-    api
-      .get(`/ouvrages/${id}`)
-      .then((res) => {
-        setLivre(res.data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error(err);
-        setErreur("Ouvrage introuvable 😢");
-        setLoading(false);
-      });
+    let alive = true;
+    getOuvrage(id)
+      .then((livre) => alive && setState({ livre, loading: false, error: "" }))
+      .catch((err) => alive && setState({ livre: null, loading: false, error: errorMessage(err, "Ouvrage introuvable.") }));
+    return () => { alive = false; };
   }, [id]);
 
-  if (loading) return <p className="text-center mt-5">Chargement...</p>;
-  if (erreur) return <p className="text-center mt-5 text-danger">{erreur}</p>;
-  if (!livre) return null;
+  const { livre, loading, error } = state;
+  if (loading) return <div className="container my-5"><div className="lg-skeleton lg-skeleton-lg" aria-busy="true" /></div>;
+  if (error) {
+    return (
+      <div className="container my-5 text-center">
+        <h1 className="h3">Ce livre est introuvable</h1>
+        <p className="text-muted">{error}</p>
+        <Link to="/" className="btn lg-btn-primary">Retour au catalogue</Link>
+      </div>
+    );
+  }
 
-  const imageSrc =
-    livre.imageUrl && livre.imageUrl.trim() !== ""
-      ? livre.imageUrl
-      : "https://via.placeholder.com/500x300?text=Livre+gourmand";
-
-  const handleAdd = () => addToCart(livre, 1);
-
-  // ⭐ Stars (orange) — fallback 4
-  const note = livre.noteMoyenne || 4;
-  const nbAvis = livre.nbAvis || 128;
+  const inCart = items.find((i) => i.id === livre.id)?.quantity ?? 0;
+  const remaining = Math.max(0, maxFor(livre) - inCart);
+  const handleAdd = () => {
+    const added = addToCart(livre, quantity);
+    if (added === quantity) notify(`${added} × « ${livre.titre} » ajouté${added > 1 ? "s" : ""} au panier.`);
+    else if (added > 0) notify(`Seulement ${added} ajouté${added > 1 ? "s" : ""} : stock atteint.`, "warning");
+    else notify("Vous avez déjà tout le stock disponible dans votre panier.", "warning");
+    setQuantity(1);
+  };
+  const similar = similarBooks(books, livre);
 
   return (
-    <div className="container my-5">
-      
-      <div className="row shadow-lg p-4 rounded-4 bg-white">
-        
-        {/* IMAGE */}
-        <div className="col-md-5 d-flex justify-content-center align-items-start">
-          <img
-            src={imageSrc}
-            alt={livre.titre}
-            className="img-fluid rounded-4 shadow product-image"
-            style={{
-              transition: "transform 0.3s",
-              cursor: "zoom-in",
-            }}
-            onMouseOver={(e) => (e.currentTarget.style.transform = "scale(1.03)")}
-            onMouseOut={(e) => (e.currentTarget.style.transform = "scale(1)")}
-          />
+    <div className="container my-4">
+      <nav aria-label="Fil d'Ariane">
+        <ol className="breadcrumb small">
+          <li className="breadcrumb-item"><Link to="/">Catalogue</Link></li>
+          <li className="breadcrumb-item"><Link to={`/?categorie=${encodeURIComponent(livre.categorie)}`}>{livre.categorie}</Link></li>
+          <li className="breadcrumb-item active" aria-current="page">{livre.titre}</li>
+        </ol>
+      </nav>
+
+      <div className="row g-4 g-lg-5 align-items-start">
+        <div className="col-md-5">
+          <img src={livre.imageUrl} alt={`Couverture de « ${livre.titre} »`} className="img-fluid lg-product-cover" />
         </div>
-
-        {/* DETAILS */}
         <div className="col-md-7">
-          
-          <span className="badge bg-warning text-dark px-3 py-2 mb-2 fs-6">
-            {randomBadge}
-          </span>
+          <p className="lg-book-cat mb-1">{livre.categorie}</p>
+          <h1 className="lg-product-title">{livre.titre}</h1>
+          <p className="text-muted fs-5 mb-2">{livre.auteur}</p>
+          <Stars note={livre.noteMoyenne} nbAvis={livre.nbAvis} />
+          <p className="fs-5 lh-base mt-3">{livre.description}</p>
 
-          <h1 className="fw-bold">{livre.titre}</h1>
-          <h4 className="text-muted mb-1">{livre.auteur}</h4>
-
-          {/* ⭐⭐ Etoiles + avis */}
-          <div className="d-flex align-items-center mb-3" style={{ marginTop: "-5px" }}>
-            <div style={{ color: "#f28a00", fontSize: "1.5rem" }}>
-              {"★".repeat(Math.floor(note))}
-              {"☆".repeat(5 - Math.floor(note))}
+          <div className="lg-buybox mt-4">
+            <div className="d-flex align-items-baseline gap-3 mb-3">
+              <span className="lg-price lg-price-lg">{formatPrice(livre.prix)}</span>
+              <StockBadge stock={livre.stock} />
             </div>
-            <span className="ms-2 text-muted">({nbAvis} avis)</span>
+            {remaining > 0 ? (
+              <div className="d-flex flex-wrap gap-2 align-items-center">
+                <QuantityStepper value={quantity} max={remaining} onChange={setQuantity} />
+                <button type="button" className="btn btn-lg lg-btn-primary" onClick={handleAdd}>Ajouter au panier</button>
+              </div>
+            ) : (
+              <p className="mb-0 text-muted">
+                {livre.stock === 0 ? "Ce livre est épuisé pour le moment." : "Tout le stock disponible est déjà dans votre panier."}
+              </p>
+            )}
+            {inCart > 0 && (
+              <p className="small mt-3 mb-0">Déjà {inCart} dans votre panier · <Link to="/panier">Voir le panier</Link></p>
+            )}
           </div>
-
-          {/* Ligne divisante */}
-          <hr className="my-3" />
-
-          {/* DESCRIPTION */}
-          <p className="fs-5 lh-base">{livre.description}</p>
-
-          {/* Infos rapides */}
-          <div className="d-flex gap-3 mt-3">
-            <span className="badge bg-secondary fs-6">{livre.categorie}</span>
-            <span className="badge bg-info fs-6">
-              Stock : {livre.stock ?? "N/A"}
-            </span>
-          </div>
-
-          {/* 💲 Prix amélioré (ancien prix barré + nouveau prix) */}
-          <div className="mt-4">
-            <span className="text-muted text-decoration-line-through me-2 fs-5">
-              {(livre.prix * 1.25).toFixed(2)} $
-            </span>
-            <span className="fw-bold text-success fs-2">
-              {livre.prix} $
-            </span>
-            <span className="badge bg-success ms-2">-25%</span>
-          </div>
-
-          {/* BOUTON */}
-          <button
-            className="btn btn-success btn-lg mt-3 px-4 py-2 shadow-sm"
-            style={{ 
-              borderRadius: "12px",
-              fontSize: "1.2rem",
-              transition: "all 0.2s"
-            }}
-            onMouseOver={(e) => (e.currentTarget.style.transform = "scale(1.03)")}
-            onMouseOut={(e) => (e.currentTarget.style.transform = "scale(1)")}
-            onClick={handleAdd}
-            disabled={livre.stock === 0}
-          >
-            🛒 Ajouter au panier
-          </button>
-
         </div>
       </div>
+
+      {similar.length > 0 && (
+        <section className="mt-5">
+          <h2 className="h4 mb-3">Dans la même catégorie</h2>
+          <div className="row g-4">
+            {similar.map((b) => <div key={b.id} className="col-sm-6 col-lg-4"><BookCard livre={b} /></div>)}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
-
-export default ProductPage;
-
-
-
 

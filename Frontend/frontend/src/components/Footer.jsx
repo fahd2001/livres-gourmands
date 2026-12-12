@@ -1,10 +1,10 @@
-
 function Footer() {
   return (
-    <footer className="bg-light text-center py-3 mt-4">
-      <small>
-        © 2025 livresgourmands.net – Projet Web avancé [420-WA6-AG]
-      </small>
+    <footer className="lg-footer py-4 mt-5">
+      <div className="container d-flex flex-wrap justify-content-between gap-2 small">
+        <span>Livres Gourmands, librairie culinaire en ligne</span>
+        <span>Projet de programmation web avancée, Institut Grasset · Fahd Mammou et Youssef</span>
+      </div>
     </footer>
   );
 }

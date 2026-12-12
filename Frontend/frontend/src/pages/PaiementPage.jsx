@@ -1,63 +1,72 @@
-import { useCart } from "../context/CartContext";
-import api from "../services/api";
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
+import { createCheckoutSession, errorMessage } from "../api/client";
+import { formatPrice } from "../lib/format";
 
-function PaymentPage() {
-  const { items, totalPrice } = useCart();
+function PaiementPage() {
+  const { items, totalPrice, totalItems } = useCart();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  if (items.length === 0) {
+    return (
+      <div className="container my-5 text-center lg-empty-page">
+        <h1 className="h2">Rien à payer pour l'instant</h1>
+        <p className="text-muted">Votre panier est vide.</p>
+        <Link to="/" className="btn lg-btn-primary">Voir le catalogue</Link>
+      </div>
+    );
+  }
+
   const handleStripePayment = async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-
       // On n'envoie que l'identifiant et la quantité : le serveur relit le prix dans la base.
-      const payload = items.map(({ id, quantity }) => ({ id, quantity }));
-      const res = await api.post("/api/payment/create-checkout-session", { items: payload });
-
-      const data = res.data;
-
-      if (data.url) {
-        // Redirection vers Stripe Checkout fournie par le backend
-        window.location.href = data.url;
-      } else {
-        setError("Réponse Stripe invalide : pas d'URL retournée.");
-      }
+      const data = await createCheckoutSession(items.map(({ id, quantity }) => ({ id, quantity })));
+      if (!data.url) throw new Error("Réponse du serveur de paiement invalide.");
+      // Stripe Checkout héberge la page de carte : aucune donnée bancaire ne passe par notre serveur.
+      window.location.assign(data.url);
     } catch (err) {
-      console.error("Erreur lors de la création de la session Stripe:", err);
-      setError(err?.response?.data?.message || "Erreur lors du paiement.");
-    } finally {
+      setError(errorMessage(err, "Le paiement n'a pas pu démarrer."));
       setLoading(false);
     }
   };
 
   return (
-    <div className="container py-5">
-      <h2>Paiement</h2>
+    <div className="container my-4" style={{ maxWidth: 760 }}>
+      <h1 className="mb-1">Paiement</h1>
+      <p className="text-muted">Commande au nom de {user.nom} ({user.email})</p>
 
-      <h4 className="mt-4">Résumé de la commande :</h4>
       <ul className="list-group mb-3">
         {items.map((item) => (
           <li key={item.id} className="list-group-item d-flex justify-content-between">
-            {item.titre} (x{item.quantity})
-            <strong>{(item.prix * item.quantity).toFixed(2)} $</strong>
+            <span>{item.titre} <span className="text-muted">× {item.quantity}</span></span>
+            <strong>{formatPrice(item.prix * item.quantity)}</strong>
           </li>
         ))}
+        <li className="list-group-item d-flex justify-content-between lg-total">
+          <span>Total ({totalItems} article{totalItems > 1 ? "s" : ""})</span>
+          <span>{formatPrice(totalPrice)}</span>
+        </li>
       </ul>
 
-      <h3>Total : {totalPrice.toFixed(2)} $</h3>
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-      {error && <div className="alert alert-danger mt-3">{error}</div>}
-
-      <button className="btn btn-success mt-4" onClick={handleStripePayment} disabled={loading || items.length === 0}>
-        {loading ? "Création de la session..." : "💳 Payer avec Stripe"}
-      </button>
+      <div className="d-flex flex-wrap gap-2 align-items-center">
+        <button type="button" className="btn btn-lg lg-btn-primary" onClick={handleStripePayment} disabled={loading}>
+          {loading ? "Redirection vers Stripe…" : `Payer ${formatPrice(totalPrice)} avec Stripe`}
+        </button>
+        <Link to="/panier" className="btn btn-link">Modifier le panier</Link>
+      </div>
+      <p className="small text-muted mt-3">
+        Paiement sécurisé par Stripe. Carte de test : 4242 4242 4242 4242, date future, n'importe quel CVC.
+      </p>
     </div>
   );
 }
 
-export default PaymentPage;
-
-
-
+export default PaiementPage;

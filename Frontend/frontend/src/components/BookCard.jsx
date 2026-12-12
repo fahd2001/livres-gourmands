@@ -1,63 +1,48 @@
 // src/components/BookCard.jsx
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { useToast } from "../context/ToastContext";
+import { formatPrice } from "../lib/format";
+import Stars from "./Stars";
+import StockBadge from "./StockBadge";
 
 function BookCard({ livre }) {
-  const { addToCart } = useCart();
+  const { addToCart, items } = useCart();
+  const notify = useToast();
+  const inCart = items.find((i) => i.id === livre.id)?.quantity ?? 0;
+  const soldOut = livre.stock === 0;
 
   const handleAdd = () => {
-    addToCart(livre, 1);
+    const added = addToCart(livre, 1);
+    if (added) notify(`« ${livre.titre} » ajouté au panier.`);
+    else notify(`Stock atteint pour « ${livre.titre} ».`, "warning");
   };
 
-  const imageSrc =
-    livre.imageUrl && livre.imageUrl.trim() !== ""
-      ? livre.imageUrl
-      : "https://via.placeholder.com/300x200?text=Livre+gourmand";
-
   return (
-    <div className="col-md-4 mb-4 d-flex">
-      <div className="card h-100 flex-fill shadow-sm">
-        <img
-          src={imageSrc}
-          className="card-img-top"
-          alt={livre.titre}
-          style={{ objectFit: "cover", height: "200px" }}
-        />
-        <div className="card-body d-flex flex-column">
-          <h5 className="card-title">{livre.titre}</h5>
-          <h6 className="card-subtitle mb-2 text-muted">{livre.auteur}</h6>
-          <p className="card-text flex-grow-1">
-            {livre.description?.slice(0, 80)}...
-          </p>
-          <div className="mb-2">
-            <span className="badge bg-secondary me-2">{livre.categorie}</span>
-            <span className="badge bg-info">
-              Stock : {livre.stock ?? "N/A"}
-            </span>
+    <article className="card h-100 lg-book">
+      <Link to={`/produit/${livre.id}`} className="lg-book-cover" tabIndex={-1} aria-hidden="true">
+        <img src={livre.imageUrl} alt="" loading="lazy" />
+      </Link>
+      <div className="card-body d-flex flex-column">
+        <p className="lg-book-cat">{livre.categorie}</p>
+        <h2 className="h5 card-title mb-1">
+          <Link to={`/produit/${livre.id}`} className="stretched-link-off lg-book-title">{livre.titre}</Link>
+        </h2>
+        <p className="text-muted small mb-2">{livre.auteur}</p>
+        <Stars note={livre.noteMoyenne} nbAvis={livre.nbAvis} />
+        <div className="mt-auto pt-3 d-flex justify-content-between align-items-end gap-2">
+          <div>
+            <div className="lg-price">{formatPrice(livre.prix)}</div>
+            <StockBadge stock={livre.stock} />
           </div>
-          <div className="d-flex justify-content-between align-items-center">
-            <strong>{livre.prix} $</strong>
-            <div>
-              <Link
-                to={`/produit/${livre.id}`}
-                className="btn btn-outline-primary btn-sm me-2"
-              >
-                Détails
-              </Link>
-              <button
-                className="btn btn-success btn-sm"
-                onClick={handleAdd}
-                disabled={livre.stock === 0}
-              >
-                Ajouter
-              </button>
-            </div>
-          </div>
+          <button type="button" className="btn btn-sm lg-btn-add" onClick={handleAdd} disabled={soldOut}
+            aria-label={`Ajouter « ${livre.titre} » au panier`}>
+            {soldOut ? "Épuisé" : inCart ? `Ajouter (${inCart})` : "Ajouter"}
+          </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
 export default BookCard;
-

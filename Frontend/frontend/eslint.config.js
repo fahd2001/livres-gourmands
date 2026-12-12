@@ -25,7 +25,7 @@ export default defineConfig([
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
       // Les fichiers de contexte exportent aussi leur hook (useAuth, useCart) : c'est voulu.
-      'react-refresh/only-export-components': ['error', { allowExportNames: ['useAuth', 'useCart'] }],
+      'react-refresh/only-export-components': ['error', { allowExportNames: ['useAuth', 'useCart', 'useToast'] }],
     },
   },
   {

@@ -1,86 +1,50 @@
 // src/context/CartContext.jsx
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { addItem, removeItem, setQuantity, totals } from "../lib/cart";
 
-const CartContext = createContext();
+const CartContext = createContext(null);
+const KEY = "cart";
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState(() => {
-    try {
-      const saved = localStorage.getItem("cart");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [items, setItems] = useState(load);
 
-  // Sauvegarde automatique dans localStorage
+  // Sauvegarde automatique : le panier survit au rechargement de la page.
   useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(items));
+    localStorage.setItem(KEY, JSON.stringify(items));
   }, [items]);
 
-  // Ajouter au panier
-  const addToCart = (book, quantity = 1) => {
-    setItems((prev) => {
-      const existing = prev.find((i) => i.id === book.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.id === book.id ? { ...i, quantity: i.quantity + quantity } : i
-        );
-      }
-      return [...prev, { ...book, quantity }];
-    });
-  };
+  const value = useMemo(() => {
+    const { count, price } = totals(items);
+    return {
+      items,
+      totalItems: count,
+      totalPrice: price,
+      /** Renvoie la quantité réellement ajoutée (0 si le stock est atteint). */
+      addToCart: (book, quantity = 1) => {
+        const r = addItem(items, book, quantity);
+        setItems(r.items);
+        return r.added;
+      },
+      updateQuantity: (id, quantity) => setItems((prev) => setQuantity(prev, id, quantity)),
+      removeFromCart: (id) => setItems((prev) => removeItem(prev, id)),
+      clearCart: () => setItems([]),
+    };
+  }, [items]);
 
-  // Supprimer un item
-  const removeFromCart = (id) => {
-    setItems((prev) => prev.filter((i) => i.id !== id));
-  };
-
-  // Modifier quantité
-  const updateQuantity = (id, quantity) => {
-    if (quantity <= 0) {
-      removeFromCart(id);
-      return;
-    }
-    setItems((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, quantity } : i))
-    );
-  };
-
-  // 🚨 RESET TOTAL DU PANIER (utilisé lors du login/logout)
-  const clearCart = () => {
-    setItems([]);
-    localStorage.removeItem("cart"); // <-- Ajout important !
-  };
-
-  // Total quantité affichée dans la Navbar
-  const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
-
-  // Total prix panier
-  const totalPrice = items.reduce(
-    (sum, i) => sum + Number(i.prix) * i.quantity,
-    0
-  );
-
-  return (
-    <CartContext.Provider
-      value={{
-        items,
-        addToCart,
-        removeFromCart,
-        updateQuantity,
-        clearCart,
-        totalItems,
-        totalPrice,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
-  );
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
 export function useCart() {
-  return useContext(CartContext);
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error("useCart doit être utilisé dans <CartProvider>");
+  return ctx;
 }
-
-

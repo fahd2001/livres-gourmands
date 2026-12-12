@@ -17,11 +17,12 @@ Application e-commerce full stack : catalogue de livres de cuisine, comptes clie
 
 ## Fonctionnalités
 
-- Catalogue d'ouvrages avec carrousel et fiche produit
-- Inscription et connexion (mots de passe hachés avec bcrypt, sessions JWT)
-- Panier global (React Context) conservé entre les visites
-- Paiement Stripe Checkout (CAD) avec pages de succès et d'annulation
-- Interface conçue dans Figma / Adobe XD avant le développement
+- Catalogue avec recherche (sans tenir compte des accents), filtre par catégorie et tri ; les filtres restent dans l'adresse
+- Fiche produit : quantité, disponibilité en stock, livres de la même catégorie, fil d'Ariane
+- Panier conservé entre les visites, quantités bornées par le stock, total calculé au cent près
+- Inscription et connexion (bcrypt, JWT), avec validation dans le formulaire ; le panier est gardé à la connexion
+- Paiement réservé aux clients connectés, par Stripe Checkout (CAD) ; le panier est vidé après le paiement
+- Notifications discrètes au lieu de fenêtres `alert()`, navigation au clavier, version mobile
 
 ## Architecture
 
@@ -74,12 +75,18 @@ Après le cours, j'ai repris le projet pour le rendre plus robuste :
 - **Aucune fuite d'information** : même message pour un email inconnu et un mauvais mot de passe ; les erreurs de la
   base ou de Stripe restent dans les journaux du serveur.
 - **Séparation `app.js` / `server.js`** : l'application est testable sans ouvrir de port ni se connecter à MySQL.
-- **11 tests automatisés** (`node:test` et Supertest) : inscription, connexion, catalogue et paiement, avec un faux
-  client Stripe qui vérifie que le prix vient bien de la base.
-- **Intégration continue** (GitHub Actions) : tests de l'API, lint et build du frontend à chaque `push`.
+- **Stock respecté partout** : l'interface empêche d'ajouter plus d'exemplaires que le stock, et le serveur refuse
+  aussi une commande qui le dépasse.
+- **21 tests automatisés** : 12 pour l'API (`node:test` et Supertest, avec un faux client Stripe qui vérifie que le
+  prix vient bien de la base) et 9 pour les règles du panier et de la recherche (Vitest).
+- **Intégration continue** (GitHub Actions) : tests de l'API, lint, tests et build du frontend à chaque `push`.
+- **Refonte de l'interface** : un seul client API, notifications au lieu d'`alert()`, prix au format canadien,
+  suppression d'une fausse réduction affichée sur les fiches, de composants inutilisés et d'un script PayPal chargé
+  sans raison.
 
 ```bash
 cd Backend && npm test
+cd Frontend/frontend && npm test
 ```
 
 Ces améliorations ont été faites avec l'assistance de l'IA (Claude, d'Anthropic).

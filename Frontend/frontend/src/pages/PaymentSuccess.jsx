@@ -1,19 +1,30 @@
 // src/pages/PaymentSuccess.jsx
-function PaymentSuccess() {
-  return (
-    <div className="container text-center mt-5">
-      <h1>Paiement réussi 🎉</h1>
-      <p>Merci pour votre achat !</p>
-      {import.meta.env.VITE_DEMO === "true" && (
-        <p className="text-muted small">Mode démo : le paiement Stripe nécessite le serveur du projet, il est donc simulé ici.</p>
-      )}
+import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { useCart } from "../context/CartContext";
 
-      <a className="btn btn-primary mt-3" href={import.meta.env.BASE_URL}>
-        Retour à l'accueil
-      </a>
+function PaymentSuccess() {
+  const { clearCart } = useCart();
+  const done = useRef(false);
+
+  // La commande est payée : on vide le panier (une seule fois, même en mode strict de React).
+  useEffect(() => {
+    if (done.current) return;
+    done.current = true;
+    clearCart();
+  }, [clearCart]);
+
+  return (
+    <div className="container my-5 text-center lg-empty-page">
+      <div className="lg-check" aria-hidden="true">✓</div>
+      <h1 className="h2">Merci, votre paiement est confirmé</h1>
+      <p className="text-muted">Vous recevrez un reçu de Stripe par courriel.</p>
+      {import.meta.env.VITE_DEMO === "true" && (
+        <p className="small text-muted">Mode démo : aucun paiement réel n'a été effectué.</p>
+      )}
+      <Link className="btn lg-btn-primary mt-2" to="/">Retour au catalogue</Link>
     </div>
   );
 }
 
 export default PaymentSuccess;
-

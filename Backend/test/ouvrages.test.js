@@ -12,7 +12,7 @@ describe("Catalogue", () => {
 
     it("liste les ouvrages", async () => {
         const res = await request(app).get("/api/ouvrages").expect(200);
-        assert.equal(res.body.length, 2);
+        assert.equal(res.body.length, CATALOGUE.length);
     });
 
     it("renvoie 404 pour un ouvrage inexistant et 400 pour un identifiant invalide", async () => {

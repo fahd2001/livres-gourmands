@@ -1,17 +1,14 @@
 // src/context/AuthContext.jsx
 import { createContext, useContext, useState } from "react";
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  // Lecture de la session sauvegardée dès le premier rendu (initialisation paresseuse) :
-  // pas d'effet, donc pas de second rendu ni d'écran « déconnecté » qui clignote.
+  // Session lue dès le premier rendu : pas d'écran « déconnecté » qui clignote.
   const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem("user");
-      return saved ? JSON.parse(saved) : null;
-    } catch (e) {
-      console.error("Erreur chargement user :", e);
+      return JSON.parse(localStorage.getItem("user")) || null;
+    } catch {
       return null;
     }
   });
@@ -28,16 +25,11 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  return (
-    <AuthContext.Provider value={{ user, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
 }
 
-// ⭐ EXPORT DU HOOK — TRÈS IMPORTANT
 export function useAuth() {
-  return useContext(AuthContext);
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth doit être utilisé dans <AuthProvider>");
+  return ctx;
 }
-
-
