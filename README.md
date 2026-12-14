@@ -1,4 +1,4 @@
-# Livres Gourmands — Librairie culinaire en ligne
+# Livres Gourmands : Librairie culinaire en ligne
 
 Application e-commerce full stack : catalogue de livres de cuisine, comptes clients, panier et paiement sécurisé par Stripe.
 
@@ -9,9 +9,9 @@ Application e-commerce full stack : catalogue de livres de cuisine, comptes clie
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![Stripe](https://img.shields.io/badge/Stripe-Checkout-635BFF?logo=stripe&logoColor=white)
 
-> Projet réalisé en binôme (Fahd Mammou, Youssef) — cours de programmation web avancée, automne 2025.
+> Projet réalisé en binôme (Fahd Mammou, Youssef), cours de programmation web avancée, automne 2025.
 
-**[▶ Essayer la démo en ligne](https://fahd2001.github.io/livres-gourmands/)** · catalogue d'exemple, comptes et paiement simulés dans le navigateur (sans serveur)
+**[Essayer la démo en ligne](https://fahd2001.github.io/livres-gourmands/)** · catalogue d'exemple, comptes et paiement simulés dans le navigateur (sans serveur)
 
 <!-- Ajoute ici une capture d'écran ou un GIF de la démo : ![Démo](docs/demo.gif) -->
 
