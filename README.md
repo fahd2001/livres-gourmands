@@ -89,7 +89,6 @@ cd Backend && npm test
 cd Frontend/frontend && npm test
 ```
 
-Ces améliorations ont été faites avec l'assistance de l'IA (Claude, d'Anthropic).
 
 ## Pistes d'amélioration
 
